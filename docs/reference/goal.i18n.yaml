@@ -1,0 +1,29 @@
+# Bilingual-pair consistency record for goal.md.
+# Keyed by heading POSITION (1-based ordinals), because a translated
+# heading does not share a slug. The trailing comment names the English
+# section, for a reader. Re-record with:
+#   python3 scripts/verify-pairing.py --write
+/1:  # Goal
+  en: e2abe04b42a58aad
+  zh: 53108179f2705730
+/2/2:  # Goal › Scope
+  en: 3cf5c74ca436c913
+  zh: 854c9e72798ddeae
+/3/3:  # Goal › What a goal is
+  en: b8e75ad8f9012c7a
+  zh: 06f75ee1b3e5100c
+/4/4:  # Goal › How it advances
+  en: 6a82d51c422d2e83
+  zh: 78671461437cae74
+/5/5:  # Goal › Preconditions and postconditions
+  en: 1fb5196ad35c34ff
+  zh: 6de17e12d33ab902
+/6/6:  # Goal › What this component does not do
+  en: 62c97aee0c5ada89
+  zh: 0f1ae591d7cd9a63
+/7/7:  # Goal › Composition
+  en: 347d7f3bc446b093
+  zh: 8b834492131997a1
+/8/8:  # Goal › The obligation it carries
+  en: ff04702232059477
+  zh: 620f382661a65fce
