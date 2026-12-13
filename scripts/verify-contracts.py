@@ -20,7 +20,6 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs" / "reference"
 
 COMPONENTS = {
-    "eutopia-norma": "norma",
     "eutopia-goal": "goal",
 }
 
@@ -100,18 +99,6 @@ def test_these_are_not_core() -> None:
     texts = [read(path) for path in list(DOCS.glob("*.md")) + [ROOT / "README.md"]]
     check("the README says these are not core",
           any("not core" in t for t in texts))
-
-
-def test_a_principle_is_not_a_step() -> None:
-    """A principle is not a step, and neither is a fact.
-
-    The split runs where the reading mechanism changes, not where the subject matter
-    changes; a component that delivered a procedure as a principle would be delivering
-    the wrong thing.
-    """
-    text = " ".join(read(DOCS / "norma.md").lower().split())
-    check("norma states that a principle is not a step or a fact",
-          "a principle is not a step" in text and "neither is a fact" in text)
 
 
 def test_a_goal_is_state_inside_one_session() -> None:
