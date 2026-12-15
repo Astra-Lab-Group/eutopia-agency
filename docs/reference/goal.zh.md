@@ -19,6 +19,39 @@
 **目标不是作业。** 作业是没有自己智能体的背景工作；
 **目标由运行智能体的轮次推进**。
 
+## 接口
+
+```scheme
+;; eutopia-goal —— 一个目标的轮次，记录在它的会话里
+(define goal
+  (make-goal (id "coverage") (statement "把覆盖率提到 80%") (round-limit 5)))
+
+(goal-record! goal session)        ;; 目标进入记录；没有会话就不能推进
+(goal-advance! goal (conclusion "加了测试") (reason "覆盖率 68 → 74"))
+(goal-advance! goal (conclusion "覆盖率到达 80%") (reason "目标就是那条陈述") (met #t))
+(goal-status goal)                 ;; active | met | cancelled | exhausted
+(goal-cancel! goal)
+(goal-rounds goal)                 ;; 每一轮，按顺序
+```
+
+| 调用 | 含义 |
+|:--|:--|
+| `make-goal` | 一个目标：一个 id、一条陈述、以及轮数上限 |
+| `goal-record! goal session` | 把目标放进一个会话的记录里；没有会话的目标不能推进 |
+| `goal-advance! goal conclusion reason` | 记录一个完成的轮次；`(met #t)` 宣告目标达成 |
+| `goal-status` | `active`、`met`、`cancelled` 或 `exhausted` |
+| `goal-cancel!` | 结束目标；它的记录留在会话里 |
+| `goal-rounds` | 每一轮，按顺序 |
+
+**一轮被记录为一条 `note` 条目。** 会话的词汇表不为它不拥有的状态扩展：一轮是记录保存的陈述，
+读它的投影是这个组件自己的。
+
+**只有一轮完成时目标才推进。** 记录这一轮是组件的活；判定一轮完成是循环的活，组件接受被给定的
+结论，而不是去问模型是否做完了。
+
+**结束的目标不再推进。** 三种结束就是全部，所以其中任何一种之后再来第四轮会被拒绝而不是被追加
+——一个结束后还能继续记轮次的目标，它的状态就没有意义了。
+
 ## 如何推进
 
 每一轮记录一个结论及其理由。**目标在一轮的结论推进它时推进**；

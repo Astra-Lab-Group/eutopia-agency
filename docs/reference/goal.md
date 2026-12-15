@@ -22,6 +22,43 @@ says so, and this repository agrees.
 **A goal is not a job.** A job is background work with no agent of its own; a goal is
 advanced by rounds that run an agent.
 
+## The interface
+
+```scheme
+;; eutopia-goal — a goal's rounds, recorded in its session
+(define goal
+  (make-goal (id "coverage") (statement "Raise coverage to 80%") (round-limit 5)))
+
+(goal-record! goal session)        ;; the goal enters the record; no session, no advance
+(goal-advance! goal (conclusion "added tests") (reason "coverage 68 → 74"))
+(goal-advance! goal (conclusion "coverage reached 80%") (reason "the target was the
+                                                        statement") (met #t))
+(goal-status goal)                 ;; active | met | cancelled | exhausted
+(goal-cancel! goal)
+(goal-rounds goal)                 ;; every round, in order
+```
+
+| Call | Meaning |
+|:--|:--|
+| `make-goal` | A goal: an id, a statement, and the limit on rounds |
+| `goal-record! goal session` | Puts the goal in a session's record; a goal with no session cannot advance |
+| `goal-advance! goal conclusion reason` | Records one completed round; `(met #t)` declares the goal met |
+| `goal-status` | `active`, `met`, `cancelled` or `exhausted` |
+| `goal-cancel!` | Ends the goal; its record stays in the session |
+| `goal-rounds` | Every round, in order |
+
+**A round is recorded as a `note` entry.** The session's vocabulary is not extended for state
+the session does not own: a round is a statement the record keeps, and the projections that
+read it are this component's.
+
+**A goal advances only when a round completes.** Recording the round is this component's work;
+deciding that a round is complete is the loop's, and the component takes the conclusion it is
+given rather than asking a model whether it is done.
+
+**An ended goal does not advance again.** The three ends are the whole set, so a fourth round
+after any of them is refused rather than appended — a goal that could keep recording rounds
+after it ended would have a status that means nothing.
+
 ## How it advances
 
 Each round records a conclusion and its reason. The goal advances when a round's conclusion

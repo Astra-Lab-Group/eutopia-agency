@@ -12,18 +12,21 @@
 /3/3:  # Goal › What a goal is
   en: b8e75ad8f9012c7a
   zh: 06f75ee1b3e5100c
-/4/4:  # Goal › How it advances
+/4/4:  # Goal › The interface
+  en: 10ee5a7023b37f92
+  zh: 750d30355081a422
+/5/5:  # Goal › How it advances
   en: 6a82d51c422d2e83
   zh: 78671461437cae74
-/5/5:  # Goal › Preconditions and postconditions
+/6/6:  # Goal › Preconditions and postconditions
   en: 1fb5196ad35c34ff
   zh: 6de17e12d33ab902
-/6/6:  # Goal › What this component does not do
+/7/7:  # Goal › What this component does not do
   en: 62c97aee0c5ada89
   zh: 0f1ae591d7cd9a63
-/7/7:  # Goal › Composition
+/8/8:  # Goal › Composition
   en: 347d7f3bc446b093
   zh: 8b834492131997a1
-/8/8:  # Goal › The obligation it carries
+/9/9:  # Goal › The obligation it carries
   en: ff04702232059477
   zh: 620f382661a65fce
