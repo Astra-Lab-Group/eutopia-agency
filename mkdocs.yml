@@ -1,5 +1,6 @@
 site_name: eutopia-agency
 site_description: The peripheral capabilities a complete agent carries but the harness core does not.
+site_url: https://astra-lab-group.github.io/eutopia-agency/
 repo_url: https://github.com/Astra-Lab-Group/eutopia-agency
 
 theme:
@@ -18,8 +19,6 @@ nav:
       - English: index.md
       - 中文: index.zh.md
   - Reference:
-      - Norma: reference/norma.md
-      - Norma (中文): reference/norma.zh.md
       - Goal: reference/goal.md
       - Goal (中文): reference/goal.zh.md
 
