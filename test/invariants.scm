@@ -8,6 +8,7 @@
              (srfi srfi-1)
              (ice-9 format)
              (eutopia session)
+             (eutopia history-projection)
              (eutopia goal))
 
 (define passed 0)
@@ -134,6 +135,54 @@
                   #f)
                 (lambda (key . args) #t))
               #t))))
+
+;;; ---------------------------------------------------------------------------
+;;; session.md §Entries a component owns: a component whose state belongs to it records under
+;;; its own namespace rather than extending the session's vocabulary. A goal's current status
+;;; is that state — a round is a `note` the record keeps, but what the goal *is* right now is
+;;; the component's to record and the surface's to read.
+;;; ---------------------------------------------------------------------------
+
+(define (plugin-status-entries session kind)
+  (filter (lambda (e) (eq? (entry-kind-of e) kind)) (session-entries session)))
+
+;; The newest status entry: the record keeps every state the goal passed through, and what the
+;; surface wants is where it stands now — the last one written.
+(define (latest-status session kind)
+  (let ((all (plugin-status-entries session kind)))
+    (and (pair? all) (car (reverse all)))))
+
+(check-that "a goal records its status as an entry the projection passes over"
+  (let* ((s (fresh-session))
+         (g (new-goal)))
+    (goal-record! g s)
+    (goal-advance! g (list 'conclusion "x") (list 'reason "y"))
+    (let ((status (plugin-status-entries s 'plugin:goals/status)))
+      (and (pair? status)
+           ;; the entry is in the record, and it names the state the goal holds now
+           (equal? (field (entry-content-of (car status)) 'status) 'active)
+           ;; and it is not on the surface: the projection passes over a plugin name
+           (not (visible-entry? (car status)))))))
+
+(check-that "a goal's status entry follows the goal to its end"
+  (let* ((s (fresh-session))
+         (g (new-goal 1)))
+    (goal-record! g s)
+    (goal-advance! g (list 'conclusion "x") (list 'reason "y") (list 'met #t))
+    (let ((status (latest-status s 'plugin:goals/status)))
+      (and status
+           (equal? (field (entry-content-of status) 'status) 'met)
+           (not (visible-entry? status))))))
+
+(check-that "a cancelled goal records the cancellation as its status"
+  (let* ((s (fresh-session))
+         (g (new-goal)))
+    (goal-record! g s)
+    (goal-cancel! g)
+    (let ((status (latest-status s 'plugin:goals/status)))
+      (and status
+           (equal? (field (entry-content-of status) 'status) 'cancelled)
+           (not (visible-entry? status))))))
 
 (format #t "~%~a passed, ~a failed~%" passed failed)
 (exit (if (zero? failed) 0 1))

@@ -48,6 +48,21 @@
                                                           (cons (list 'event event) content)))
                                      (list 'producer 'agent))))))
 
+;; session.md §Entries a component owns: a goal's current status is state the component owns,
+;; not a statement about the conversation. It is recorded under the component's own namespace
+;; so the record keeps it across a restart and the projection passes it over — the surface
+;; reads the goal's state without the model ever seeing it.
+(define (record-status! goal)
+  (let ((session (goal-session goal)))
+    (when session
+      (session-append session
+                      (session-entry (list 'kind 'plugin:goals/status)
+                                     (list 'content (list (list 'goal (goal-id goal))
+                                                          (list 'status (goal-status goal))
+                                                          (list 'rounds (length (goal-rounds goal)))
+                                                          (list 'round-limit (goal-round-limit goal))))
+                                     (list 'producer 'agent))))))
+
 (define (goal-record! goal session)
   "Put GOAL in SESSION's record. A goal with no session cannot advance: it is state, and
    state needs a record."
@@ -55,6 +70,7 @@
   (record-round! goal 'started
                  (list (list 'statement (goal-statement goal))
                        (list 'round-limit (goal-round-limit goal))))
+  (record-status! goal)
   goal)
 
 (define* (goal-advance! goal . fields)
@@ -81,6 +97,8 @@
     (cond
      (met (set-goal-status! goal 'met))
      ((>= n (goal-round-limit goal)) (set-goal-status! goal 'exhausted)))
+    ;; after the status has moved, so the entry records where the goal stands now
+    (record-status! goal)
     goal))
 
 (define (goal-cancel! goal)
@@ -92,6 +110,7 @@
                  (list (list 'round (length (goal-rounds goal)))
                        (list 'conclusion #f)
                        (list 'reason "cancelled")))
+  (record-status! goal)
   goal)
 
 (define (component-provides) '(eutopia-goal))
