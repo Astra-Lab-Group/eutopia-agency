@@ -4,14 +4,15 @@
 
 SHELL := bash
 
-.PHONY: check docs contract invariants pairing contracts site clean
+.PHONY: check docs contract invariants pairing contracts site clean test
 
 # Everything a change must satisfy before it can land.
-check: docs contract
+check: docs test
 
 # The documents themselves: they hold together, and they say what the architecture says about
 # this repository. Nothing here needs an implementation.
 docs: pairing contracts
+test: contract
 
 # The contracts as executable assertions, against the implementation.
 contract: invariants
